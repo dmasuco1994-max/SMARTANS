@@ -1,0 +1,6 @@
+{
+  "name": "SMARTANS IT Enterprise Portal",
+  "description": "Plataforma ejecutiva para dirección y seguimiento integral de proyectos, pedidos de clientes, cumplimiento de objetivos, control presupuestario y gobernanza corporativa sin tecnicismos complejos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
