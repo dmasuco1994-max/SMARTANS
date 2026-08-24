@@ -77,7 +77,7 @@ export const MainContent: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-full bg-slate-100 text-slate-900 overflow-hidden font-sans antialiased">
+    <div className="flex h-screen w-full bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden font-sans antialiased">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block">
         <Sidebar />
@@ -89,36 +89,36 @@ export const MainContent: React.FC = () => {
         <Header />
 
         {/* Viewport Area */}
-        <main className="flex-1 overflow-y-auto bg-slate-50/70 p-2 sm:p-4 md:p-6 space-y-4 max-w-7xl w-full mx-auto">
+        <main className="flex-1 overflow-y-auto bg-slate-50/70 dark:bg-slate-900/60 p-2 sm:p-4 md:p-6 space-y-4 max-w-7xl w-full mx-auto">
           {renderActiveView()}
         </main>
 
         {/* Desktop Status Footer */}
-        <footer className="hidden sm:flex h-9 bg-white border-t border-slate-200 px-4 sm:px-6 items-center justify-between text-[11px] text-slate-500 shrink-0 font-medium select-none">
+        <footer className="hidden sm:flex h-9 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 shrink-0 font-medium select-none">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-slate-700">Cluster AWS us-east-1 (Prod)</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">Cluster AWS us-east-1 (Prod)</span>
             </div>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300 dark:text-slate-700">|</span>
             <div className="flex items-center gap-1">
               <span>Latencia:</span>
-              <span className="font-mono text-emerald-600 font-bold">18ms</span>
+              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">18ms</span>
             </div>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300 dark:text-slate-700">|</span>
             <div className="flex items-center gap-1">
               <span>IA Engine:</span>
-              <span className="font-bold text-indigo-600">Gemini 2.5 Flash</span>
+              <span className="font-bold text-indigo-600 dark:text-indigo-400">Gemini 3.7 Flash</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1">
               <span>Uptime:</span>
-              <span className="font-bold text-slate-800">99.98%</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">99.98%</span>
             </div>
-            <span className="text-slate-300">|</span>
-            <div className="flex items-center gap-1 font-mono text-slate-600">
+            <span className="text-slate-300 dark:text-slate-700">|</span>
+            <div className="flex items-center gap-1 font-mono text-slate-600 dark:text-slate-400">
               <span>SMARTANS IT v3.0</span>
             </div>
           </div>

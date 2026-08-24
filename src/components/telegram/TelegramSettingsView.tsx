@@ -8,10 +8,14 @@ import {
   AlertTriangle,
   Key,
   MessageSquare,
+  Eye,
+  EyeOff,
+  Shield,
+  Lock,
 } from "lucide-react";
 
 export const TelegramSettingsView: React.FC = () => {
-  const { telegramConfig, updateTelegramConfig, sendTelegramTestMessage } = useApp();
+  const { telegramConfig, updateTelegramConfig, sendTelegramTestMessage, currentUser, addLog } = useApp();
 
   const [botToken, setBotToken] = useState(telegramConfig.botToken);
   const [chatId, setChatId] = useState(telegramConfig.chatId);
@@ -22,11 +26,19 @@ export const TelegramSettingsView: React.FC = () => {
   const [notifyOnProjectMilestone, setNotifyOnProjectMilestone] = useState(telegramConfig.notifyOnProjectMilestone);
   const [notifyOnPlatformAlerts, setNotifyOnPlatformAlerts] = useState(telegramConfig.notifyOnPlatformAlerts);
 
+  const [showToken, setShowToken] = useState(false);
   const [testStatus, setTestStatus] = useState<string | null>(null);
   const [isTesting, setIsTesting] = useState(false);
 
+  const isSuperAdmin = currentUser?.role === "SUPER_ADMIN";
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSuperAdmin) {
+      setTestStatus("⚠️ Permiso denegado: Solo el rol SUPER_ADMIN puede modificar credenciales de integración.");
+      return;
+    }
+
     updateTelegramConfig({
       botToken,
       chatId,
@@ -37,7 +49,15 @@ export const TelegramSettingsView: React.FC = () => {
       notifyOnProjectMilestone,
       notifyOnPlatformAlerts,
     });
-    setTestStatus("✅ Configuración de Telegram guardada exitosamente.");
+
+    addLog({
+      module: "TELEGRAM",
+      action: "ACTUALIZAR_CONFIGURACION",
+      severity: "INFO",
+      details: `Configuración de Telegram actualizada por ${currentUser.name} (Notificaciones: ${enabled ? "Activas" : "Inactivas"})`,
+    });
+
+    setTestStatus("✅ Configuración de Telegram guardada y auditada exitosamente.");
     setTimeout(() => setTestStatus(null), 4000);
   };
 
@@ -71,6 +91,15 @@ export const TelegramSettingsView: React.FC = () => {
         </p>
       </div>
 
+      {!isSuperAdmin && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-3">
+          <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            <strong>Modo Solo Lectura:</strong> Solo los usuarios con rol <strong>SUPER_ADMIN</strong> tienen autorización para editar tokens de bots o canales de destino.
+          </span>
+        </div>
+      )}
+
       {testStatus && (
         <div
           className={`p-4 rounded-2xl border text-xs font-semibold flex items-center justify-between ${
@@ -95,26 +124,49 @@ export const TelegramSettingsView: React.FC = () => {
           </div>
           <input
             type="checkbox"
+            disabled={!isSuperAdmin}
             checked={enabled}
             onChange={(e) => setEnabled(e.target.checked)}
-            className="w-5 h-5 text-blue-600 rounded cursor-pointer"
+            className="w-5 h-5 text-blue-600 rounded cursor-pointer disabled:opacity-50"
           />
         </div>
 
         {/* Credentials Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block text-slate-700 font-bold mb-1.5 flex items-center gap-1">
-              <Key className="w-3.5 h-3.5 text-slate-400" />
-              <span>Telegram Bot Token (BotFather)</span>
+            <label className="block text-slate-700 font-bold mb-1.5 flex items-center justify-between">
+              <span className="flex items-center gap-1">
+                <Key className="w-3.5 h-3.5 text-slate-400" />
+                <span>Telegram Bot Token (BotFather)</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowToken(!showToken)}
+                className="text-[10px] text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 cursor-pointer"
+              >
+                {showToken ? (
+                  <>
+                    <EyeOff className="w-3 h-3" />
+                    <span>Ocultar</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3 h-3" />
+                    <span>Mostrar</span>
+                  </>
+                )}
+              </button>
             </label>
-            <input
-              type="password"
-              value={botToken}
-              onChange={(e) => setBotToken(e.target.value)}
-              placeholder="123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
+            <div className="relative">
+              <input
+                type={showToken ? "text" : "password"}
+                disabled={!isSuperAdmin}
+                value={botToken}
+                onChange={(e) => setBotToken(e.target.value)}
+                placeholder="123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
+              />
+            </div>
             <span className="text-[10px] text-slate-400 mt-1 block">
               Generado en Telegram conversando con @BotFather
             </span>
@@ -127,10 +179,11 @@ export const TelegramSettingsView: React.FC = () => {
             </label>
             <input
               type="text"
+              disabled={!isSuperAdmin}
               value={chatId}
               onChange={(e) => setChatId(e.target.value)}
               placeholder="-100123456789 o @smartans_alertas"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
             />
             <span className="text-[10px] text-slate-400 mt-1 block">
               ID del grupo o canal donde el bot es administrador
@@ -148,9 +201,10 @@ export const TelegramSettingsView: React.FC = () => {
             <label className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-3 cursor-pointer hover:bg-slate-100/70 transition-colors">
               <input
                 type="checkbox"
+                disabled={!isSuperAdmin}
                 checked={notifyOnServerDown}
                 onChange={(e) => setNotifyOnServerDown(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded"
+                className="w-4 h-4 text-blue-600 rounded disabled:opacity-50"
               />
               <div>
                 <div className="font-bold text-slate-800">Caída de Servidor (Monitor)</div>
@@ -161,9 +215,10 @@ export const TelegramSettingsView: React.FC = () => {
             <label className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-3 cursor-pointer hover:bg-slate-100/70 transition-colors">
               <input
                 type="checkbox"
+                disabled={!isSuperAdmin}
                 checked={notifyOnCriticalTicket}
                 onChange={(e) => setNotifyOnCriticalTicket(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded"
+                className="w-4 h-4 text-blue-600 rounded disabled:opacity-50"
               />
               <div>
                 <div className="font-bold text-slate-800">Ticket Prioridad Crítica</div>
@@ -174,9 +229,10 @@ export const TelegramSettingsView: React.FC = () => {
             <label className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-3 cursor-pointer hover:bg-slate-100/70 transition-colors">
               <input
                 type="checkbox"
+                disabled={!isSuperAdmin}
                 checked={notifyOnProjectMilestone}
                 onChange={(e) => setNotifyOnProjectMilestone(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded"
+                className="w-4 h-4 text-blue-600 rounded disabled:opacity-50"
               />
               <div>
                 <div className="font-bold text-slate-800">Hitos de Proyectos</div>
@@ -187,9 +243,10 @@ export const TelegramSettingsView: React.FC = () => {
             <label className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-3 cursor-pointer hover:bg-slate-100/70 transition-colors">
               <input
                 type="checkbox"
+                disabled={!isSuperAdmin}
                 checked={notifyOnPlatformAlerts}
                 onChange={(e) => setNotifyOnPlatformAlerts(e.target.checked)}
-                className="w-4 h-4 text-blue-600 rounded"
+                className="w-4 h-4 text-blue-600 rounded disabled:opacity-50"
               />
               <div>
                 <div className="font-bold text-slate-800">Alertas de Gobernanza y Seguridad</div>
@@ -223,14 +280,17 @@ export const TelegramSettingsView: React.FC = () => {
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button
-            type="submit"
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs transition-all shadow-md cursor-pointer"
-          >
-            Guardar Configuración
-          </button>
-        </div>
+        {isSuperAdmin && (
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <button
+              type="submit"
+              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs transition-all shadow-md cursor-pointer flex items-center gap-2"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Guardar Configuración</span>
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

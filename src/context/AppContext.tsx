@@ -13,6 +13,7 @@ import {
   TelegramConfig,
   AppNotification,
   NavTab,
+  ThemeMode,
 } from "../types";
 import {
   INITIAL_USERS,
@@ -125,12 +126,21 @@ interface AppContextType {
   sendTelegramTestMessage: () => Promise<{ success: boolean; message: string }>;
   notifications: AppNotification[];
   markNotificationAsRead: (id: string) => void;
+  markAllNotificationsAsRead: () => void;
+  toggleNotificationRead: (id: string) => void;
+  deleteNotification: (id: string) => void;
   clearAllNotifications: () => void;
   addNotification: (notif: Omit<AppNotification, "id" | "timestamp" | "read">) => void;
 
   // Mobile drawer / menu state
   isMobileMenuOpen: boolean;
   setIsMobileMenuOpen: (open: boolean) => void;
+
+  // Theme & Appearance (Modo Oscuro / Claro)
+  theme: ThemeMode;
+  effectiveTheme: "light" | "dark";
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -291,6 +301,66 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Theme & Appearance (Modo Oscuro / Claro / Sistema)
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem("smartans_theme") as ThemeMode;
+      if (saved === "dark" || saved === "light" || saved === "system") {
+        return saved;
+      }
+      return "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  const [effectiveTheme, setEffectiveTheme] = useState<"light" | "dark">("light");
+
+  // Sync theme changes to HTML root class and localStorage
+  useEffect(() => {
+    const getSystemTheme = () =>
+      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+    const resolved = theme === "system" ? getSystemTheme() : theme;
+    setEffectiveTheme(resolved);
+
+    if (resolved === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+
+    try {
+      localStorage.setItem("smartans_theme", theme);
+    } catch {
+      // ignore
+    }
+
+    if (theme === "system" && window.matchMedia) {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      const handler = (e: MediaQueryListEvent) => {
+        const newResolved = e.matches ? "dark" : "light";
+        setEffectiveTheme(newResolved);
+        if (newResolved === "dark") {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+      };
+      mediaQuery.addEventListener("change", handler);
+      return () => mediaQuery.removeEventListener("change", handler);
+    }
+  }, [theme]);
+
+  const setTheme = (mode: ThemeMode) => {
+    setThemeState(mode);
+  };
+
+  const toggleTheme = () => {
+    const next = effectiveTheme === "dark" ? "light" : "dark";
+    setThemeState(next);
+  };
+
   // Sync to local storage
   useEffect(() => {
     localStorage.setItem("smartans_auth", JSON.stringify(isAuthenticated));
@@ -391,7 +461,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Login / Logout
   const login = (email: string, _password?: string) => {
-    const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+    const found = users.find((u) => u.email.toLowerCase() === (email || "").trim().toLowerCase());
     if (found) {
       setCurrentUser(found);
       setIsAuthenticated(true);
@@ -402,12 +472,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       addLog({
         module: "AUTENTICACION",
-        action: "INICIO_SESION",
+        action: "INICIO_SESION_EXITOSO",
         severity: "SUCCESS",
-        details: `Inicio de sesión para ${found.name} (${found.role})`,
+        details: `Inicio de sesión exitoso para ${found.name} (${found.role})`,
       });
       return true;
     }
+
+    // Security Audit Log: Track failed login attempt
+    addLog({
+      module: "AUTENTICACION",
+      action: "INICIO_SESION_FALLIDO",
+      severity: "WARNING",
+      details: `Intento de acceso denegado para el correo: ${email || "vacío"}`,
+    });
     return false;
   };
 
@@ -1192,6 +1270,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
+  const markAllNotificationsAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const toggleNotificationRead = (id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n)));
+  };
+
+  const deleteNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
   const clearAllNotifications = () => {
     setNotifications([]);
   };
@@ -1372,10 +1462,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sendTelegramTestMessage,
         notifications,
         markNotificationAsRead,
+        markAllNotificationsAsRead,
+        toggleNotificationRead,
+        deleteNotification,
         clearAllNotifications,
         addNotification,
         isMobileMenuOpen,
         setIsMobileMenuOpen,
+        theme,
+        effectiveTheme,
+        setTheme,
+        toggleTheme,
       }}
     >
       {children}

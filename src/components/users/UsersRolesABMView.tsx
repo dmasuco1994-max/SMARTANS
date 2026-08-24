@@ -25,6 +25,9 @@ export const UsersRolesABMView: React.FC = () => {
   const [viewMode, setViewMode] = useState<"TABLE" | "CARDS" | "COMPACT">("TABLE");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [permissionError, setPermissionError] = useState<string | null>(null);
+
+  const isSuperAdmin = currentUser?.role === "SUPER_ADMIN";
 
   // Preset Avatars Gallery for user selection
   const avatarPresets = [
@@ -50,6 +53,11 @@ export const UsersRolesABMView: React.FC = () => {
   });
 
   const handleOpenCreate = () => {
+    if (!isSuperAdmin) {
+      setPermissionError("Permiso denegado: Solo el rol SUPER_ADMIN puede crear nuevos usuarios.");
+      setTimeout(() => setPermissionError(null), 4000);
+      return;
+    }
     setFormData({
       name: "",
       email: "",
@@ -64,6 +72,11 @@ export const UsersRolesABMView: React.FC = () => {
   };
 
   const handleOpenEdit = (user: User) => {
+    if (!isSuperAdmin && user.id !== currentUser?.id) {
+      setPermissionError("Permiso denegado: Solo el rol SUPER_ADMIN puede modificar perfiles de otros usuarios.");
+      setTimeout(() => setPermissionError(null), 4000);
+      return;
+    }
     setEditingUser(user);
     setFormData({
       name: user.name,
@@ -77,8 +90,23 @@ export const UsersRolesABMView: React.FC = () => {
     });
   };
 
+  const handleDeleteUser = (userId: string, userName: string) => {
+    if (!isSuperAdmin) {
+      setPermissionError("Permiso denegado: Solo SUPER_ADMIN puede dar de baja usuarios.");
+      setTimeout(() => setPermissionError(null), 4000);
+      return;
+    }
+    if (userId === currentUser?.id) {
+      setPermissionError("Acción bloqueada: No puedes eliminar tu propio usuario activo.");
+      setTimeout(() => setPermissionError(null), 4000);
+      return;
+    }
+    deleteUser(userId);
+  };
+
   const handleSaveCreate = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSuperAdmin) return;
     addUser({
       name: formData.name,
       email: formData.email,
@@ -96,10 +124,13 @@ export const UsersRolesABMView: React.FC = () => {
     e.preventDefault();
     if (!editingUser) return;
 
+    // Security: Only SUPER_ADMIN can change roles
+    const safeRole = isSuperAdmin ? formData.role : editingUser.role;
+
     updateUser(editingUser.id, {
       name: formData.name,
       email: formData.email,
-      role: formData.role,
+      role: safeRole,
       department: formData.department,
       avatar: formData.avatar,
       phone: formData.phone,
@@ -181,15 +212,24 @@ export const UsersRolesABMView: React.FC = () => {
             </button>
           </div>
 
-          <button
-            onClick={handleOpenCreate}
-            className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-purple-600/20 cursor-pointer flex items-center gap-1.5"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Nuevo Usuario</span>
-          </button>
+          {isSuperAdmin && (
+            <button
+              onClick={handleOpenCreate}
+              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-purple-600/20 cursor-pointer flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Nuevo Usuario</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {permissionError && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2">
+          <Lock className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{permissionError}</span>
+        </div>
+      )}
 
       {/* Permissions Matrix Explanation Card */}
       <div className="bg-slate-900 text-slate-200 p-5 rounded-2xl border border-slate-800 shadow-md space-y-3">
@@ -268,9 +308,9 @@ export const UsersRolesABMView: React.FC = () => {
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
-                      {user.id !== currentUser.id && (
+                      {user.id !== currentUser.id && isSuperAdmin && (
                         <button
-                          onClick={() => deleteUser(user.id)}
+                          onClick={() => handleDeleteUser(user.id, user.name)}
                           className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                           title="Eliminar Usuario"
                         >
@@ -349,9 +389,9 @@ export const UsersRolesABMView: React.FC = () => {
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                 </button>
-                {user.id !== currentUser.id && (
+                {user.id !== currentUser.id && isSuperAdmin && (
                   <button
-                    onClick={() => deleteUser(user.id)}
+                    onClick={() => handleDeleteUser(user.id, user.name)}
                     className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                     title="Eliminar Usuario"
                   >

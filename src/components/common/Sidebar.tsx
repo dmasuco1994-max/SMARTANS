@@ -15,6 +15,8 @@ import {
   LogOut,
   Shield,
   Search,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 export const Sidebar: React.FC = () => {
@@ -26,6 +28,9 @@ export const Sidebar: React.FC = () => {
     setIsSearchOpen,
     servers,
     tickets,
+    theme,
+    effectiveTheme,
+    toggleTheme,
   } = useApp();
 
   const userRole = currentUser?.role || "USUARIO";
@@ -197,8 +202,31 @@ export const Sidebar: React.FC = () => {
         })}
       </div>
 
-      {/* Footer Profile & Logout */}
-      <div className="p-3 border-t border-slate-800/80 bg-slate-950/40">
+      {/* Footer Profile, Theme Switch & Logout */}
+      <div className="p-3 border-t border-slate-800/80 bg-slate-950/40 space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            Tema Visual
+          </div>
+          <button
+            onClick={toggleTheme}
+            className="flex items-center gap-1.5 px-2 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs font-semibold text-slate-300 transition-colors cursor-pointer"
+            title="Alternar entre modo claro y oscuro"
+          >
+            {effectiveTheme === "dark" ? (
+              <>
+                <Moon className="w-3.5 h-3.5 text-amber-300 fill-amber-300/20" />
+                <span className="text-[11px] text-amber-300">Oscuro</span>
+              </>
+            ) : (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
+                <span className="text-[11px] text-amber-400">Claro</span>
+              </>
+            )}
+          </button>
+        </div>
+
         <div className="p-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <img

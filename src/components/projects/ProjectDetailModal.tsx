@@ -53,7 +53,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   // Find live project from context to get real-time changes
   const liveProject = projects.find((p) => p.id === project.id) || project;
 
-  const [roadmapViewTab, setRoadmapViewTab] = useState<"TIMELINE" | "KANBAN" | "CHECKLIST">("TIMELINE");
+  const [roadmapViewTab, setRoadmapViewTab] = useState<"TIMELINE" | "KANBAN" | "CHECKLIST">("CHECKLIST");
   const [isAddingMilestone, setIsAddingMilestone] = useState(false);
   const [editingMilestoneId, setEditingMilestoneId] = useState<string | null>(null);
   const [isTemplateMenuOpen, setIsTemplateMenuOpen] = useState(false);

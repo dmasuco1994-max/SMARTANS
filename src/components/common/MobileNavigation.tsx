@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import { NavTab } from "../../types";
+import { NotificationsPopover } from "./NotificationsPopover";
 import {
   LayoutDashboard,
   Ticket,
@@ -15,6 +16,10 @@ import {
   LogOut,
   X,
   Shield,
+  Bell,
+  Sun,
+  Moon,
+  Monitor,
 } from "lucide-react";
 
 export const MobileNavigation: React.FC = () => {
@@ -27,13 +32,21 @@ export const MobileNavigation: React.FC = () => {
     setIsMobileMenuOpen,
     servers,
     tickets,
+    notifications,
+    theme,
+    effectiveTheme,
+    setTheme,
+    toggleTheme,
   } = useApp();
+
+  const [showNotifMenu, setShowNotifMenu] = useState(false);
 
   if (!isMobileMenuOpen) return null;
 
   const userRole = currentUser?.role || "USUARIO";
   const criticalServersCount = (servers || []).filter((s) => s.status !== "OPERATIVO").length;
   const pendingTicketsCount = (tickets || []).filter((t) => t.status !== "RESUELTO" && t.status !== "CANCELADO").length;
+  const unreadNotifCount = (notifications || []).filter((n) => !n.read).length;
 
   const navItems = [
     {
@@ -139,7 +152,28 @@ export const MobileNavigation: React.FC = () => {
           </div>
 
           {/* Nav List */}
-          <div className="py-4 space-y-1.5 overflow-y-auto max-h-[70vh]">
+          <div className="py-4 space-y-1.5 overflow-y-auto max-h-[60vh]">
+            {/* Quick Notifications Button */}
+            <button
+              onClick={() => setShowNotifMenu(true)}
+              className="w-full p-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all cursor-pointer bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/60 mb-2"
+            >
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <Bell className="w-4 h-4 text-blue-400" />
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />
+                  )}
+                </div>
+                <span>Notificaciones</span>
+              </div>
+              {unreadNotifCount > 0 && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
+                  {unreadNotifCount} nuevas
+                </span>
+              )}
+            </button>
+
             {visibleItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -169,8 +203,48 @@ export const MobileNavigation: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer User Info */}
-        <div className="pt-3 border-t border-slate-800 space-y-2">
+        {/* Footer User Info & Theme Switcher */}
+        <div className="pt-3 border-t border-slate-800 space-y-2.5">
+          {/* Theme selector pills */}
+          <div className="flex items-center justify-between bg-slate-950/80 p-1.5 rounded-xl border border-slate-800">
+            <span className="text-[10px] font-bold text-slate-400 pl-2">Tema</span>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setTheme("light")}
+                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+                  theme === "light"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+                title="Modo Claro"
+              >
+                <Sun className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setTheme("dark")}
+                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+                  theme === "dark"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+                title="Modo Oscuro"
+              >
+                <Moon className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setTheme("system")}
+                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+                  theme === "system"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+                title="Automático"
+              >
+                <Monitor className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
           <div className="flex items-center gap-2.5">
             <img
               src={currentUser.avatar}
@@ -195,6 +269,11 @@ export const MobileNavigation: React.FC = () => {
           </button>
         </div>
       </div>
+
+      <NotificationsPopover
+        isOpen={showNotifMenu}
+        onClose={() => setShowNotifMenu(false)}
+      />
     </div>
   );
 };

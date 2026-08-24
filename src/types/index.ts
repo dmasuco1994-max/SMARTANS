@@ -309,3 +309,5 @@ export type NavTab =
   | "users_roles" // ABM Usuarios y Roles
   | "logs" // Logs de la Plataforma
   | "telegram_settings"; // Notificaciones & Telegram
+
+export type ThemeMode = "light" | "dark" | "system";

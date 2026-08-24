@@ -78,13 +78,13 @@ export const GlobalSearchModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-slate-800"
+        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="p-4 border-b border-slate-100 flex items-center gap-3">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
           <Search className="w-5 h-5 text-slate-400 shrink-0" />
           <input
             ref={inputRef}
@@ -92,40 +92,40 @@ export const GlobalSearchModal: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar en tickets, proyectos, databank doc, inventario de stock, servidores..."
-            className="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent"
+            className="w-full text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none bg-transparent"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={() => setIsSearchOpen(false)}
-            className="px-2 py-1 text-[11px] bg-slate-100 text-slate-500 rounded border border-slate-200 hover:bg-slate-200 cursor-pointer"
+            className="px-2 py-1 text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
           >
             ESC
           </button>
         </div>
 
         {/* Results List */}
-        <div className="max-h-96 overflow-y-auto p-2 divide-y divide-slate-50">
+        <div className="max-h-96 overflow-y-auto p-2 divide-y divide-slate-50 dark:divide-slate-800/60">
           {searchQuery.trim() === "" ? (
-            <div className="p-8 text-center text-xs text-slate-400 space-y-2">
-              <div className="font-semibold text-slate-600">Búsqueda Global del Portal SMARTANS</div>
+            <div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500 space-y-2">
+              <div className="font-semibold text-slate-600 dark:text-slate-300">Búsqueda Global del Portal SMARTANS</div>
               <p>Escribe palabras clave para encontrar cualquier elemento en segundos.</p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                <span className="px-2 py-0.5 bg-slate-100 rounded text-[11px] text-slate-600 font-mono">TCK-101</span>
-                <span className="px-2 py-0.5 bg-slate-100 rounded text-[11px] text-slate-600 font-mono">PostgreSQL</span>
-                <span className="px-2 py-0.5 bg-slate-100 rounded text-[11px] text-slate-600 font-mono">Lenovo</span>
-                <span className="px-2 py-0.5 bg-slate-100 rounded text-[11px] text-slate-600 font-mono">VPN</span>
-                <span className="px-2 py-0.5 bg-slate-100 rounded text-[11px] text-slate-600 font-mono">ERP</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[11px] text-slate-600 dark:text-slate-400 font-mono">TCK-101</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[11px] text-slate-600 dark:text-slate-400 font-mono">PostgreSQL</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[11px] text-slate-600 dark:text-slate-400 font-mono">Lenovo</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[11px] text-slate-600 dark:text-slate-400 font-mono">VPN</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[11px] text-slate-600 dark:text-slate-400 font-mono">ERP</span>
               </div>
             </div>
           ) : searchResults.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-500">
+            <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
               No se encontraron resultados para &quot;{searchQuery}&quot;.
             </div>
           ) : (
@@ -133,27 +133,27 @@ export const GlobalSearchModal: React.FC = () => {
               <button
                 key={res.id}
                 onClick={() => handleSelect(res.tab)}
-                className="w-full p-3 rounded-xl hover:bg-slate-50 flex items-center justify-between text-left transition-colors cursor-pointer group"
+                className="w-full p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center justify-between text-left transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-lg bg-slate-100 shrink-0 group-hover:bg-blue-50 transition-colors">
+                  <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/30 transition-colors">
                     {getIcon(res.type)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-800 truncate group-hover:text-blue-600">
+                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">
                       {res.title}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       {res.subtitle}
                     </div>
                   </div>
                 </div>
 
                 <div className="shrink-0 flex items-center gap-2 ml-3">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 uppercase">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 uppercase">
                     {res.badge}
                   </span>
-                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
                 </div>
               </button>
             ))

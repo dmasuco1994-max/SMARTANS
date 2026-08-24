@@ -1,25 +1,46 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "../../context/AppContext";
 import {
-  Shield,
   Lock,
   Mail,
   ArrowRight,
-  Server,
-  Terminal,
-  Activity,
-  UserCheck,
+  Eye,
+  EyeOff,
+  AlertTriangle,
+  Clock,
+  Sun,
+  Moon,
+  Shield,
+  Check,
 } from "lucide-react";
+import { User } from "../../types";
+import { FuturisticBackgroundCanvas } from "./FuturisticBackgroundCanvas";
 
 export const LoginView: React.FC = () => {
-  const { login, quickLoginAs, users } = useApp();
+  const { login, quickLoginAs, users, effectiveTheme, toggleTheme } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  // Security Lockout Defense
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setLockoutSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockoutSeconds]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (lockoutSeconds > 0) return;
+
     setError(null);
     setIsLoading(true);
 
@@ -27,217 +48,216 @@ export const LoginView: React.FC = () => {
       const ok = login(email, password);
       setIsLoading(false);
       if (!ok) {
-        setError("Credenciales no encontradas. Selecciona una cuenta de prueba rápida a continuación.");
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+
+        if (nextAttempts >= 4) {
+          setLockoutSeconds(30);
+          setError("Acceso bloqueado por seguridad: Espere 30s");
+        } else {
+          setError(`Credenciales inválidas (${nextAttempts}/4)`);
+        }
+      } else {
+        setFailedAttempts(0);
       }
     }, 400);
   };
 
+  const handleSelectQuickUser = (user: User) => {
+    setSelectedUser(user);
+    setEmail(user.email);
+    setPassword("smartans2026");
+    setError(null);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between relative overflow-hidden font-sans">
-      {/* Subtle Background Glows */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-[40%] right-[20%] w-[300px] h-[300px] bg-emerald-600/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full bg-[#07090e] text-slate-100 flex flex-col justify-between items-center relative overflow-hidden font-sans select-none px-4 py-6 sm:py-8">
+      {/* Interactive Cyber Constellation & Laser Matrix Animation */}
+      <FuturisticBackgroundCanvas />
 
-      {/* Top Brand Header */}
-      <header className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 font-black text-xl tracking-wider">
-            S
-          </div>
-          <div>
-            <div className="text-base font-bold tracking-tight text-white flex items-center gap-2">
-              <span>SMARTANS</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30 uppercase tracking-wider">
-                IT Enterprise
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400">Portal Integral de Operaciones & IT</p>
-          </div>
-        </div>
+      {/* Ultra-subtle ambient aurora glow layers */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-cyan-500/10 via-blue-600/5 to-transparent rounded-full blur-[130px] pointer-events-none animate-pulse" />
+      <div className="absolute -bottom-20 -left-20 w-[350px] h-[350px] bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute -top-20 -right-20 w-[350px] h-[350px] bg-sky-500/10 rounded-full blur-[100px] pointer-events-none" />
 
-        <div className="hidden sm:flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-3 py-1 rounded-full">
+      {/* Top Floating Minimal Bar */}
+      <header className="w-full max-w-4xl flex items-center justify-between z-10">
+        <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Sistemas Operativos 99.98%</span>
+          <span className="text-[11px] font-mono text-slate-400 tracking-wider">SMARTANS CORE</span>
         </div>
+
+        <button
+          onClick={toggleTheme}
+          className="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-all cursor-pointer"
+          title="Cambiar tema visual"
+          aria-label="Cambiar tema"
+        >
+          {effectiveTheme === "dark" ? (
+            <Moon className="w-4 h-4 text-amber-300" />
+          ) : (
+            <Sun className="w-4 h-4 text-amber-400" />
+          )}
+        </button>
       </header>
 
-      {/* Center Auth Card */}
-      <main className="w-full max-w-5xl mx-auto px-4 py-8 z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left Side: Presentation & Value Pillars */}
-        <div className="lg:col-span-6 space-y-6 text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
-            <Shield className="w-3.5 h-3.5 text-blue-400" />
-            <span>Acceso Seguro con Control RBAC & Auditoría</span>
+      {/* Centered Minimalist Monolith Card */}
+      <main className="w-full max-w-sm z-10 my-auto">
+        <div className="bg-[#0e121b]/90 border border-white/[0.08] rounded-3xl p-7 sm:p-8 shadow-2xl backdrop-blur-2xl">
+          {/* Minimal Brand Emblem */}
+          <div className="flex flex-col items-center text-center mb-8">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-transparent border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.15)] mb-3 relative group">
+              <span className="font-mono font-bold text-lg tracking-wider">S</span>
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-400 animate-ping opacity-60" />
+            </div>
+
+            <h1 className="text-xl font-bold tracking-tight text-white">
+              SMARTANS
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5 tracking-wide">
+              Portal de Operaciones IT
+            </p>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
-            Gestión Centralizada de <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-400">
-              Operaciones, Soporte & Infraestructura IT
-            </span>
-          </h1>
+          {/* Error Message */}
+          {error && (
+            <div
+              className={`mb-5 p-3 rounded-xl text-xs flex items-center justify-center gap-2 border text-center transition-all ${
+                lockoutSeconds > 0
+                  ? "bg-rose-950/40 border-rose-500/30 text-rose-300"
+                  : "bg-rose-500/10 border-rose-500/20 text-rose-300"
+              }`}
+            >
+              {lockoutSeconds > 0 ? (
+                <Clock className="w-3.5 h-3.5 text-rose-400 animate-spin shrink-0" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              )}
+              <span>
+                {error}{" "}
+                {lockoutSeconds > 0 && <strong>({lockoutSeconds}s)</strong>}
+              </span>
+            </div>
+          )}
 
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Plataforma unificada para seguimiento de solicitudes y tickets, proyectos de desarrollo, documentación en DataBank, control de inventario de hardware y monitoreo en vivo de servidores.
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
-                <Terminal className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-slate-200">DataBank & Runbooks</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">Toda la documentación técnica del sector.</div>
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <div className="relative">
+                <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
+                <input
+                  type="email"
+                  required
+                  disabled={lockoutSeconds > 0}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="usuario@smartans.io"
+                  className="w-full pl-10 pr-3.5 py-3 bg-[#07090e] border border-white/[0.08] rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/40 transition-all disabled:opacity-50 font-mono"
+                />
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
-                <Activity className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-slate-200">Monitor & Telegram</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">Alertas de servidores en tiempo real.</div>
+            <div>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  disabled={lockoutSeconds > 0}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Contraseña"
+                  className="w-full pl-10 pr-10 py-3 bg-[#07090e] border border-white/[0.08] rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/40 transition-all disabled:opacity-50 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-3 text-slate-500 hover:text-slate-300 transition-colors cursor-pointer p-0.5"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Right Side: Login Box & Demo Roles */}
-        <div className="lg:col-span-6">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-            <div className="text-center mb-6">
-              <h2 className="text-xl font-bold text-white">Iniciar Sesión</h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Ingresa tus credenciales corporativas o accede con un rol de prueba
-              </p>
-            </div>
-
-            {error && (
-              <div className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded-lg text-center">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Correo Electrónico Corporativo
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ejemplo@smartans.io"
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Contraseña
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isLoading ? (
-                  <span>Validando sesión...</span>
-                ) : (
-                  <>
-                    <span>Ingresar al Portal</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            <div className="mt-6 pt-6 border-t border-slate-800">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Acceso Rápido por Perfil (Demo)
+            <button
+              type="submit"
+              disabled={isLoading || lockoutSeconds > 0}
+              className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold tracking-wide rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:shadow-[0_0_25px_rgba(6,182,212,0.35)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
+            >
+              {isLoading ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  <span>Accediendo...</span>
                 </span>
-                <span className="text-[10px] text-blue-400 font-medium">1-Click</span>
-              </div>
+              ) : lockoutSeconds > 0 ? (
+                <span>Bloqueado ({lockoutSeconds}s)</span>
+              ) : (
+                <>
+                  <span>Ingresar</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </button>
+          </form>
 
-              <div className="space-y-2">
-                {users.slice(0, 3).map((user) => (
+          {/* Minimal Demo Profile Fast Switch */}
+          <div className="mt-6 pt-5 border-t border-white/[0.06]">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-3 px-1">
+              <span>Perfiles Demo</span>
+              <span className="text-[10px] text-cyan-400 font-mono">1-Click</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {users.slice(0, 3).map((user) => {
+                const isSelected = selectedUser?.id === user.id;
+                const roleLabel =
+                  user.role === "SUPER_ADMIN"
+                    ? "Admin"
+                    : user.role === "DIRECTOR"
+                    ? "Director"
+                    : "Usuario";
+
+                return (
                   <button
                     key={user.id}
-                    onClick={() => quickLoginAs(user)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 transition-all flex items-center justify-between text-left group cursor-pointer"
+                    type="button"
+                    onClick={() => {
+                      handleSelectQuickUser(user);
+                      // Double-click/direct login option if needed
+                      quickLoginAs(user);
+                    }}
+                    className={`p-2 rounded-xl text-center transition-all border cursor-pointer flex flex-col items-center gap-1.5 ${
+                      isSelected
+                        ? "bg-cyan-500/10 border-cyan-500/50 shadow-[0_0_12px_rgba(6,182,212,0.15)]"
+                        : "bg-white/[0.02] hover:bg-white/[0.06] border-white/[0.06] hover:border-white/[0.15]"
+                    }`}
+                    title={`Acceder como ${user.name} (${roleLabel})`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={user.avatar}
-                        alt={user.name}
-                        className="w-8 h-8 rounded-full object-cover border border-slate-700 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-200 group-hover:text-blue-300 transition-colors truncate">
-                          {user.name}
-                        </div>
-                        <div className="text-[10px] text-slate-400 truncate">
-                          {user.department}
-                        </div>
-                      </div>
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-7 h-7 rounded-full object-cover border border-white/10"
+                    />
+                    <div className="text-[11px] font-semibold text-slate-200 truncate w-full">
+                      {user.name.split(" ")[0]}
                     </div>
-
-                    <div className="shrink-0 flex items-center gap-2">
-                      <span
-                        className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
-                          user.role === "SUPER_ADMIN"
-                            ? "bg-purple-500/20 text-purple-300 border-purple-500/30"
-                            : user.role === "DIRECTOR"
-                            ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-                            : "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                        }`}
-                      >
-                        {user.role === "SUPER_ADMIN"
-                          ? "Super Admin (Todo)"
-                          : user.role === "DIRECTOR"
-                          ? "Director"
-                          : "Usuario (Tickets)"}
-                      </span>
-                      <UserCheck className="w-4 h-4 text-slate-500 group-hover:text-blue-400 transition-colors" />
-                    </div>
+                    <span className="text-[9px] font-mono text-slate-400 px-1 py-0.2 rounded bg-white/[0.04]">
+                      {roleLabel}
+                    </span>
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 border-t border-slate-900 z-10 gap-2">
-        <div>SMARTANS IT Operations Suite • Versión 3.0.0 Enterprise</div>
-        <div className="flex items-center gap-4 text-[11px]">
-          <span>Gobernanza RBAC Activa</span>
-          <span>•</span>
-          <span>Telegram Webhook Conectado</span>
-          <span>•</span>
-          <span>Gemini 3.7 Flash Engine</span>
+      {/* Ultra Minimal Footer */}
+      <footer className="w-full max-w-sm flex items-center justify-between text-[11px] text-slate-500 font-mono z-10 px-2">
+        <div className="flex items-center gap-1.5">
+          <Shield className="w-3 h-3 text-emerald-400" />
+          <span>TLS 1.3 • RBAC</span>
         </div>
+        <span>v3.4 Enterprise</span>
       </footer>
     </div>
   );
